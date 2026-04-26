@@ -11,18 +11,21 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { colors, type, spacing, radius, button, fonts, icon } from '../constants/tokens';
-import { MEETUPS } from '../lib/mockData';
+import { useMeetup } from '../hooks/useMeetup';
 
 type Props = {
+  meetupId: string;
   onBack?: () => void;
   onSendRequest?: () => void;
 };
 
-const meetup = MEETUPS[0];
+export default function RequestToJoinScreen({ meetupId, onBack, onSendRequest }: Props) {
+  const { data: meetup } = useMeetup(meetupId);
 
-export default function RequestToJoinScreen({ onBack, onSendRequest }: Props) {
   const insets = useSafeAreaInsets();
   const [soloGuest, setSoloGuest] = useState(true);
+
+  if (!meetup) return <View style={styles.root} />;
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>

@@ -4,11 +4,10 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Feather } from '@expo/vector-icons';
 import { colors, fonts, icon } from '../constants/tokens';
-import { MEETUPS } from '../lib/mockData';
+import { useAuth } from '../hooks/useAuth';
 
 import OnboardingScreen from '../screens/OnboardingScreen';
 import FeedScreen from '../screens/FeedScreen';
-import FeedEmptyStateScreen from '../screens/FeedEmptyStateScreen';
 import MeetupDetailScreen from '../screens/MeetupDetailScreen';
 import RequestToJoinScreen from '../screens/RequestToJoinScreen';
 import ApprovalQueueScreen from '../screens/ApprovalQueueScreen';
@@ -99,12 +98,12 @@ function TabNavigator() {
   );
 }
 
-type AppNavigatorProps = {
-  isAuthenticated: boolean;
-  onLogin: () => void;
-};
+export default function AppNavigator() {
+  const { session, signInWithApple, sendMagicLink, loading } = useAuth();
+  const isAuthenticated = !!session;
 
-export default function AppNavigator({ isAuthenticated, onLogin }: AppNavigatorProps) {
+  if (loading) return null;
+
   return (
     <NavigationContainer>
       <RootStack.Navigator screenOptions={{ headerShown: false }}>
@@ -112,8 +111,10 @@ export default function AppNavigator({ isAuthenticated, onLogin }: AppNavigatorP
           <RootStack.Screen name="Auth">
             {() => (
               <OnboardingScreen
-                onContinueWithApple={onLogin}
-                onContinueWithEmail={onLogin}
+                onContinueWithApple={signInWithApple}
+                onContinueWithEmail={() => {
+                  // TODO: Show email entry UI, then call sendMagicLink(email)
+                }}
               />
             )}
           </RootStack.Screen>
@@ -122,41 +123,33 @@ export default function AppNavigator({ isAuthenticated, onLogin }: AppNavigatorP
             <RootStack.Screen name="Main" component={TabNavigator} />
             <RootStack.Group screenOptions={{ presentation: 'modal' }}>
               <RootStack.Screen name="MeetupDetail">
-                {({ navigation, route }) => {
-                  const meetup = MEETUPS.find((m) => m.id === route.params.meetupId);
-                  return (
-                    <MeetupDetailScreen
-                      meetup={meetup ? {
-                        title: meetup.title,
-                        location: meetup.location,
-                        time: meetup.time,
-                        host: meetup.host,
-                        description: meetup.description,
-                        heroUri: meetup.heroUri,
-                        attendees: meetup.attendees,
-                        attendeeCount: meetup.attendeeCount,
-                      } : undefined}
-                      onBack={() => navigation.goBack()}
-                      onRequestToJoin={() =>
-                        navigation.navigate('RequestToJoin', {
-                          meetupId: route.params.meetupId,
-                        })
-                      }
-                    />
-                  );
-                }}
+                {({ navigation, route }) => (
+                  <MeetupDetailScreen
+                    meetupId={route.params.meetupId}
+                    onBack={() => navigation.goBack()}
+                    onRequestToJoin={() =>
+                      navigation.navigate('RequestToJoin', {
+                        meetupId: route.params.meetupId,
+                      })
+                    }
+                  />
+                )}
               </RootStack.Screen>
               <RootStack.Screen name="RequestToJoin">
-                {({ navigation }) => (
+                {({ navigation, route }) => (
                   <RequestToJoinScreen
+                    meetupId={route.params.meetupId}
                     onBack={() => navigation.goBack()}
                     onSendRequest={() => navigation.popTo('Main')}
                   />
                 )}
               </RootStack.Screen>
               <RootStack.Screen name="ApprovalQueue">
-                {({ navigation }) => (
-                  <ApprovalQueueScreen onBack={() => navigation.goBack()} />
+                {({ navigation, route }) => (
+                  <ApprovalQueueScreen
+                    meetupId={route.params.meetupId}
+                    onBack={() => navigation.goBack()}
+                  />
                 )}
               </RootStack.Screen>
               <RootStack.Screen name="CreateMeetup">

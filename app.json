@@ -12,8 +12,10 @@
       "resizeMode": "contain",
       "backgroundColor": "#0A1620"
     },
+    "scheme": "impromptu",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.impromptu.app"
     },
     "android": {
       "adaptiveIcon": {

@@ -11,7 +11,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { colors, type, spacing, radius, fonts, icon } from '../constants/tokens';
-import { USER_PROFILE, MEETUPS } from '../lib/mockData';
+import { useUserProfile } from '../hooks/useUserProfile';
+import { useMeetups } from '../hooks/useMeetups';
 
 type Props = {
   onMeetupPress?: (meetupId: string) => void;
@@ -20,8 +21,13 @@ type Props = {
 
 export default function ProfileScreen({ onMeetupPress, onSettingsPress }: Props) {
   const insets = useSafeAreaInsets();
-  const upcomingMeetup = MEETUPS[0];
-  const hostedMeetups = MEETUPS.slice(0, 3);
+  const { data: profile } = useUserProfile();
+  const { data: meetups } = useMeetups();
+
+  if (!profile) return <View style={styles.root} />;
+
+  const upcomingMeetup = meetups[0];
+  const hostedMeetups = meetups.slice(0, 3);
 
   return (
     <View style={styles.root}>
@@ -43,15 +49,15 @@ export default function ProfileScreen({ onMeetupPress, onSettingsPress }: Props)
           {/* Profile header */}
           <View style={styles.profileRow}>
             <Image
-              source={{ uri: USER_PROFILE.avatarUri }}
+              source={{ uri: profile.avatarUri }}
               style={styles.avatar}
             />
             <View style={styles.profileInfo}>
-              <Text style={styles.profileName}>{USER_PROFILE.name}</Text>
+              <Text style={styles.profileName}>{profile.name}</Text>
               <Text style={styles.profileLocation}>
-                Host · {USER_PROFILE.location}
+                Host · {profile.location}
               </Text>
-              {USER_PROFILE.isAdmin && (
+              {profile.isAdmin && (
                 <View style={styles.adminBadge}>
                   <Text style={styles.adminBadgeText}>Admin</Text>
                 </View>
@@ -62,18 +68,18 @@ export default function ProfileScreen({ onMeetupPress, onSettingsPress }: Props)
           {/* Stats card */}
           <View style={styles.statsCard}>
             <View style={styles.statCol}>
-              <Text style={styles.statValue}>{USER_PROFILE.stats.hosted}</Text>
+              <Text style={styles.statValue}>{profile.stats.hosted}</Text>
               <Text style={styles.statLabel}>Hosted</Text>
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statCol}>
-              <Text style={styles.statValue}>{USER_PROFILE.stats.attended}</Text>
+              <Text style={styles.statValue}>{profile.stats.attended}</Text>
               <Text style={styles.statLabel}>Attended</Text>
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statCol}>
               <View style={styles.ratingRow}>
-                <Text style={styles.statValue}>{USER_PROFILE.stats.rating}</Text>
+                <Text style={styles.statValue}>{profile.stats.rating}</Text>
                 <Feather
                   name="star"
                   size={icon.meta}
@@ -86,25 +92,29 @@ export default function ProfileScreen({ onMeetupPress, onSettingsPress }: Props)
           </View>
 
           {/* Upcoming */}
-          <Text style={styles.sectionLabel}>UPCOMING</Text>
-          <Pressable
-            style={styles.upcomingCard}
-            onPress={() => onMeetupPress?.(upcomingMeetup.id)}
-          >
-            <Image
-              source={{ uri: upcomingMeetup.heroUri }}
-              style={styles.upcomingThumb}
-            />
-            <View style={styles.upcomingInfo}>
-              <Text style={styles.upcomingTitle} numberOfLines={2}>
-                {upcomingMeetup.title}
-              </Text>
-              <Text style={styles.upcomingMeta}>
-                Tonight · {upcomingMeetup.attendeeCount} going
-              </Text>
-            </View>
-            <Feather name="chevron-right" size={icon.row} color={colors.muted} />
-          </Pressable>
+          {upcomingMeetup && (
+            <>
+              <Text style={styles.sectionLabel}>UPCOMING</Text>
+              <Pressable
+                style={styles.upcomingCard}
+                onPress={() => onMeetupPress?.(upcomingMeetup.id)}
+              >
+                <Image
+                  source={{ uri: upcomingMeetup.heroUri }}
+                  style={styles.upcomingThumb}
+                />
+                <View style={styles.upcomingInfo}>
+                  <Text style={styles.upcomingTitle} numberOfLines={2}>
+                    {upcomingMeetup.title}
+                  </Text>
+                  <Text style={styles.upcomingMeta}>
+                    Tonight · {upcomingMeetup.attendeeCount} going
+                  </Text>
+                </View>
+                <Feather name="chevron-right" size={icon.row} color={colors.muted} />
+              </Pressable>
+            </>
+          )}
 
           {/* Hosted by you */}
           <Text style={styles.sectionLabel}>

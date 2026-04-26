@@ -12,7 +12,9 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { fonts, colors, type, spacing, radius, button } from '../constants/tokens';
-import { MEETUPS, Meetup, USER_PROFILE } from '../lib/mockData';
+import type { Meetup } from '../lib/models';
+import { useMeetups } from '../hooks/useMeetups';
+import { useUserProfile } from '../hooks/useUserProfile';
 
 const FILTERS = ['Tonight', 'This week', 'Nearby', 'Hosted'] as const;
 
@@ -104,6 +106,8 @@ export default function FeedScreen({
   onProfilePress,
 }: Props) {
   const insets = useSafeAreaInsets();
+  const { data: meetups } = useMeetups();
+  const { data: profile } = useUserProfile();
   const [activeFilter, setActiveFilter] = useState<string>(FILTERS[0]);
 
   const renderItem = ({ item, index }: { item: Meetup; index: number }) => {
@@ -132,7 +136,7 @@ export default function FeedScreen({
         <Text style={styles.wordmark}>Impromptu</Text>
         <Pressable onPress={onProfilePress} accessibilityRole="button" accessibilityLabel="Profile">
           <Image
-            source={{ uri: USER_PROFILE.avatarUri }}
+            source={{ uri: profile?.avatarUri ?? '' }}
             style={styles.profileAvatar}
           />
         </Pressable>
@@ -171,7 +175,7 @@ export default function FeedScreen({
 
       {/* Meetup list */}
       <FlatList
-        data={MEETUPS}
+        data={meetups}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
         contentContainerStyle={[

@@ -13,42 +13,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors, type, spacing, radius, icon, button, fonts } from '../constants/tokens';
+import { useMeetup } from '../hooks/useMeetup';
 
-type Attendee = { id: string; avatarUri: string };
+type Props = { meetupId: string; onRequestToJoin?: () => void; onBack?: () => void };
 
-export type MeetupDetail = {
-  title: string;
-  location: string;
-  time: string;
-  host: { name: string; avatarUri: string };
-  description: string;
-  heroUri: string;
-  attendees: Attendee[];
-  attendeeCount: number;
-};
-
-const MOCK: MeetupDetail = {
-  title: 'Rooftop Jazz & Dumplings',
-  location: 'Bushwick, Brooklyn',
-  time: 'Tonight, 8:00 PM',
-  host: { name: 'Maya Chen', avatarUri: 'https://i.pravatar.cc/80?img=47' },
-  description:
-    'Join us for a relaxed evening of live jazz on a cozy Bushwick rooftop, complete with hand-pulled dumplings from Hao Noodle and good company.',
-  heroUri: 'https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=800&q=80',
-  attendees: [
-    { id: '1', avatarUri: 'https://i.pravatar.cc/48?img=12' },
-    { id: '2', avatarUri: 'https://i.pravatar.cc/48?img=23' },
-    { id: '3', avatarUri: 'https://i.pravatar.cc/48?img=33' },
-    { id: '4', avatarUri: 'https://i.pravatar.cc/48?img=44' },
-    { id: '5', avatarUri: 'https://i.pravatar.cc/48?img=53' },
-  ],
-  attendeeCount: 17,
-};
-
-type Props = { meetup?: MeetupDetail; onRequestToJoin?: () => void; onBack?: () => void };
-
-export default function MeetupDetailScreen({ meetup = MOCK, onRequestToJoin, onBack }: Props) {
+export default function MeetupDetailScreen({ meetupId, onRequestToJoin, onBack }: Props) {
+  const { data: meetup, loading } = useMeetup(meetupId);
   const insets = useSafeAreaInsets();
+
+  if (loading || !meetup) {
+    return <View style={styles.root} />;
+  }
 
   return (
     <View style={styles.root}>

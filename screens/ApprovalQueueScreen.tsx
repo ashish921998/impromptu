@@ -11,21 +11,24 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { colors, type, spacing, radius, button, fonts, icon } from '../constants/tokens';
-import { JOIN_REQUESTS, JoinRequest } from '../lib/mockData';
+import type { JoinRequest } from '../lib/models';
+import { useJoinRequests } from '../hooks/useJoinRequests';
 
 type Tab = 'pending' | 'approved' | 'declined';
 
 type Props = {
+  meetupId: string;
   onBack?: () => void;
 };
 
-export default function ApprovalQueueScreen({ onBack }: Props) {
+export default function ApprovalQueueScreen({ meetupId, onBack }: Props) {
   const insets = useSafeAreaInsets();
   const [activeTab, setActiveTab] = useState<Tab>('pending');
 
-  const pendingRequests = JOIN_REQUESTS.filter((r) => r.status === 'pending');
-  const approvedRequests = JOIN_REQUESTS.filter((r) => r.status === 'approved');
-  const declinedRequests = JOIN_REQUESTS.filter((r) => r.status === 'declined');
+  const { data: requests } = useJoinRequests(meetupId);
+  const pendingRequests = requests.filter((r) => r.status === 'pending');
+  const approvedRequests = requests.filter((r) => r.status === 'approved');
+  const declinedRequests = requests.filter((r) => r.status === 'declined');
 
   const tabCounts: Record<Tab, number> = {
     pending: pendingRequests.length,

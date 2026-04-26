@@ -10,7 +10,8 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { colors, type, spacing, radius, fonts, icon } from '../constants/tokens';
-import { NOTIFICATIONS, Notification } from '../lib/mockData';
+import type { Notification as AppNotification } from '../lib/models';
+import { useNotifications } from '../hooks/useNotifications';
 
 const TABS = ['All', 'You', 'Hosting'] as const;
 
@@ -18,7 +19,7 @@ type Props = {
   onSettingsPress?: () => void;
 };
 
-function BadgeIcon({ notificationType }: { notificationType: Notification['type'] }) {
+function BadgeIcon({ notificationType }: { notificationType: AppNotification['type'] }) {
   switch (notificationType) {
     case 'approved':
     case 'you_approved':
@@ -48,7 +49,7 @@ function BadgeIcon({ notificationType }: { notificationType: Notification['type'
   }
 }
 
-function NotificationRow({ item }: { item: Notification }) {
+function NotificationRow({ item }: { item: AppNotification }) {
   return (
     <View style={styles.row}>
       <View style={styles.avatarContainer}>
@@ -71,11 +72,12 @@ function NotificationRow({ item }: { item: Notification }) {
 export default function NotificationsScreen({ onSettingsPress }: Props) {
   const insets = useSafeAreaInsets();
   const [activeTab, setActiveTab] = useState<(typeof TABS)[number]>('All');
+  const { data: notifications } = useNotifications();
 
-  const recentNotifications = NOTIFICATIONS.slice(0, 4);
-  const earlierNotifications = NOTIFICATIONS.slice(4);
+  const recentNotifications = notifications.slice(0, 4);
+  const earlierNotifications = notifications.slice(4);
 
-  const renderItem = ({ item }: { item: Notification }) => (
+  const renderItem = ({ item }: { item: AppNotification }) => (
     <NotificationRow item={item} />
   );
 
